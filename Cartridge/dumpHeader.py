@@ -8,7 +8,7 @@ from constant import unitCodeSize
 from constant import deviceTypeSize
 from constant import reservedArea1Size
 from constant import softVerionSize
-from constant import checksumSize
+from constant import checksumSize, computeChecksum
 from constant import reservedArea2Size
 
 def checkOpcode(opcode):
@@ -93,8 +93,9 @@ def checkMarkerCode(markerCode):
         print("│   └─── developer: unknown")
 
 def checkFixedValue(value):
-    if (len(value) == fixedValueSize):
+    if (len(value) != fixedValueSize):
         print("├── fixed value: invalid")
+        return
 
     if (value[0] == fixedValue):
         print(f"├── fixed value: valid ({value[0]:02x}h)")
@@ -139,10 +140,7 @@ def checkChecksum(checksum, hdr):
 
     print("├── checksum:")
 
-    sum = 0
-    for i in range(len(hdr)):
-        sum -= hdr[i]
-    sum = (sum - 0x19) & 0xff
+    sum = computeChecksum(hdr)
 
     if (checksum[0] == sum):
         print(f"│   ├───  valid: valid")
