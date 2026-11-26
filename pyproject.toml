@@ -1,0 +1,11 @@
+[project]
+name = "gba"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Nathanaël Kimbembe", email = "114685166+Nathanael-Kimbembe@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
