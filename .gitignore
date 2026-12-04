@@ -1,3 +1,7 @@
-*.gba
 */__pycache__/*
 ROM/*
+Emulator/*
+
+*.gba
+*.bin
+*.elf

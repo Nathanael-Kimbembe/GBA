@@ -1,8 +1,9 @@
 from sys import argv
 from dumpHeader import dumpHeader
 from generateHeader import generateHeader
+from buildROM import buildROM
 
-def help(hdr, dump, gen):
+def help(hdr, dump, gen, build):
     if (hdr and dump):
         print("Usage: cartridge hdr dump [OPTIONS] [GBA_FILES]...\n")
         print("\tDisplay cartridge header information\n")
@@ -24,6 +25,15 @@ def help(hdr, dump, gen):
         print("Commands:")
         print("\tdump / display cartridge header information\n")
         print("\tgen  / header generation\n")
+    elif (build):
+        print("Usage: cartridge build [OPTIONS]")
+        print("\tbuild abstraction")
+        print("Options:")
+        print("\t-b, --binary FILE input binary file [required]")
+        print("\t-o, --output FILE ouput filename [required]")
+        print("\t-n, --name TEXT internal cartridge name (default: filename)")
+        print("\t-c, --clean remove all temporary file after build")
+        print("\t--help Show this message and exit")
     else:
         print("Usage: cartridge [OPTIONS] COMMAND [ARGS]...\n")
         print("\tCartridge SDK CLI entry\n")
@@ -45,28 +55,37 @@ def main():
     outputFile = ""
     cartName = ""
 
+    build = False
+    clean = False
+
     skip = False
 
-    for i in range(1, nbArg):
+    if (nbArg >= 2):
+        if (argv[1] == "hdr"):
+            hdr = True
+        if (argv[1] == "build"):
+            build = True
+
+    for i in range(2, nbArg):
         if (skip):
             skip = False
             continue;
         if (argv[i] == "-h" or argv[i] == "--help"):
             help(hdr, dump, gen)
             return
-        elif (argv[i] == "hdr"):
-            hdr = True
-        elif (hdr and not gen and argv[i] == "dump"):
+        elif (hdr and argv[i] == "dump"):
             dump = True
-        elif (hdr and not dump and argv[i] == "gen"):
+        elif (hdr and argv[i] == "gen"):
             gen = True
-        elif (hdr and gen and (argv[i] == "-b" or argv[i] == "--binary") and nbArg > i + 1):
+        elif (build and (argv[i] == "-c" or argv[i] == "--clean")):
+            clean = True
+        elif ((gen or build) and (argv[i] == "-b" or argv[i] == "--binary") and nbArg > i + 1):
             inputFile = argv[i + 1]
             skip = True
-        elif (hdr and gen and (argv[i] == "-o" or argv[i] == "--output") and nbArg > i + 1):
+        elif ((gen or build) and (argv[i] == "-o" or argv[i] == "--output") and nbArg > i + 1):
             outputFile = argv[i + 1]
             skip = True
-        elif (hdr and gen and (argv[i] == "-n" or argv[i] == "--name") and nbArg > i + 1):
+        elif ((gen or build) and (argv[i] == "-n" or argv[i] == "--name") and nbArg > i + 1):
             cartName = argv[i + 1]
             skip = True
         elif (hdr and dump):
@@ -75,22 +94,24 @@ def main():
             help(hdr, dump, gen)
             return
 
-    if (hdr and dump and len(filesToDump) == 0):
+    if (dump and len(filesToDump) == 0):
         print("No ROM to dump")
         return
 
-    if (hdr and gen and inputFile == ""):
+    if ((gen or build) and inputFile == ""):
         print("No binary file to use for generation")
         return
-    if (hdr and gen and outputFile == ""):
+    if ((gen or build) and outputFile == ""):
         print("No output file to use for generation")
         return
 
-    if (hdr and dump):
+    if (dump):
         for i in range(len(filesToDump)):
             dumpHeader(filesToDump[i])
-    elif (hdr and gen):
+    elif (gen):
         generateHeader(inputFile, outputFile, cartName)
+    elif (build):
+        buildROM(inputFile, outputFile, cartName, clean)
     else:
         help(hdr, dump, gen)
 

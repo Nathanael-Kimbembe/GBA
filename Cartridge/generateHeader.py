@@ -92,9 +92,6 @@ def generateHeader(inputFile : str, outputFile : str, name : str):
         name = os.path.basename(outputFile)
         name = name.split(".")[0][:12]
 
-    if (not outputFile.find(".gba")):
-        outputFile += ".gba"
-
     try:
         writer = open(outputFile, 'xb')
     except OSError:
@@ -105,6 +102,7 @@ def generateHeader(inputFile : str, outputFile : str, name : str):
             return
 
     inp = reader.read()
+    reader.close()
 
     debug = False
 
@@ -124,3 +122,4 @@ def generateHeader(inputFile : str, outputFile : str, name : str):
     bin = fixedPart + dynamicPart + inp
 
     writer.write(bin)
+    writer.close()

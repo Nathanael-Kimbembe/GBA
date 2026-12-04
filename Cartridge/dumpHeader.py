@@ -203,3 +203,5 @@ def dumpHeader(file):
 
     reservedArea2 = reader.read(reservedArea2Size)
     checkReservedArea2(reservedArea2)
+
+    reader.close()
